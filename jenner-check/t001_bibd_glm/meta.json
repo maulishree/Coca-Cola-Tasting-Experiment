@@ -1,0 +1,1 @@
+{"bundle":"t001_bibd_glm","source_file":"BIBD.sas","source_blob_sha":"5a98a9eca4d1cc3aaf6fd11364622447091ea559","source_commit":"15c29cdfa21f00c0e09ed76f9cc3c0224e2ae16f","notes":"BIBD coke tasting: inline data, PROC GLM with LSMEANS/CONTRAST/ESTIMATE, residual plots, UNIVARIATE, TRANSREG Box-Cox. Only edit: the two /----/ banner lines turned into /*----*/ comments."}

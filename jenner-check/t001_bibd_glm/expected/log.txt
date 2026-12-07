@@ -1,0 +1,157 @@
+1          /* cap input rows for the captured run */
+2          options obs=100;
+NOTE: Option OBS changed to 100.
+3
+4          /* Creating the table with observed data */
+5          data coke;
+6            input trt block rank;
+7          datalines;
+48         ;
+49         run;
+NOTE: DATA WORK.COKE
+
+NOTE: Processing inline DATALINES (40 lines)
+
+NOTE: The data set WORK.COKE has 40 observations and 3 variables.
+NOTE: DATA elapsed:
+  wall  0.00 seconds
+  cpu   0.00 seconds
+50
+51         /*-----------------------------------*/
+52         /*       BIVARIATE ANALYSIS        */
+53         /*-----------------------------------*/
+54
+55         /*Box plot */
+56         PROC SGPLOT  DATA = coke;
+57            VBOX rank
+58            / category = trt;
+59
+60            title height=20pt 'Ranks for each treatment';
+61         RUN;
+NOTE: PROC SGPLOT data=WORK.COKE
+
+NOTE: PROC SGPLOT output written to: ./ods_output/sgplot.svg
+62
+63         /*Box plot */
+64         PROC SGPLOT  DATA = coke;
+65            VBOX rank
+66            / category = block;
+67
+68            title height=20pt 'Ranks for each block';
+69         RUN;
+NOTE: PROC SGPLOT data=WORK.COKE
+
+NOTE: PROC SGPLOT output written to: ./ods_output/sgplot1.svg
+70
+71
+72         /* Fit the model */
+73         proc glm;
+74         	class block trt;
+75         	model rank = block trt / SOLUTION ALPHA=.05 CLPARM; /* No interactions! */
+76         	lsmeans trt / tdiff pdiff adjust=tukey stderr;
+77         	contrast 'a' trt 1 -1 0 0 0;
+78         	estimate 'Gas Station Fountain' intercept 1 trt 1 0 0 0 0;
+79         	estimate 'Can' intercept 1 trt 0 1 0 0 0;
+80         	estimate 'Glass Bottle' intercept 1 trt 0 0 1 0 0;
+81         	estimate 'Plastic Bottle' intercept 1 trt 0 0 0 1 0;
+82         	estimate 'Restaurant Fountain' intercept 1 trt 0 0 0 0 1;
+83         	output out=outdat p=yhat r=resid;
+84         run;
+85
+86         /* Checking model assumptions for the final model */
+87         goptions reset=all;
+88
+89         symbol1 v=dot c=blue h=1.2;
+90         axis1 label=('RESIDUALS');
+91         axis2 label=(angle=90 'FITTED VALUES');
+92         proc gplot;
+NOTE: PROC GLM data=WORK.COKE
+
+NOTE: OUTPUT dataset written to: WORK.OUTDAT
+NOTE: PROC GLM ODS Graphics generated.
+NOTE: PROC GLM statement used.
+NOTE: GOPTIONS reset to defaults (RESET=ALL).
+93           plot resid*yhat;
+94           title 'Fitted Values against Residuals';
+95         run;
+96         /* Variance of errors is constant */
+97
+98         proc univariate data=outdat plot normal;
+NOTE: PROC GPLOT data=WORK.OUTDAT
+
+99           var resid;
+100        run;
+NOTE: PROC UNIVARIATE
+NOTE: ODS plot written: ./ods_output/univariate_plots_resid.svg
+101        /* qq plot show normality of residuals */
+102
+103        /* Residual Sequence Plot */
+104        data resids;
+105          set outdat;
+106        run;
+NOTE: DATA WORK.RESIDS
+
+
+NOTE: There were 40 observations read from the data set WORK.OUTDAT.
+NOTE: The data set WORK.RESIDS has 40 observations and 5 variables.
+NOTE: DATA elapsed:
+  wall  0.00 seconds
+  cpu   0.00 seconds
+107
+108        data resids2;
+109          set resids;
+110          order = _n_;
+111        run;
+NOTE: DATA WORK.RESIDS2
+
+
+NOTE: There were 40 observations read from the data set WORK.RESIDS.
+NOTE: The data set WORK.RESIDS2 has 40 observations and 6 variables.
+NOTE: DATA elapsed:
+  wall  0.00 seconds
+  cpu   0.00 seconds
+112
+113        proc print data=resids2;
+114        run;
+NOTE: PROC PRINT data=WORK.RESIDS2
+
+
+NOTE: There were 40 observations read from the data set WORK.RESIDS2.
+NOTE: PROC PRINT elapsed:
+  wall  0.00 seconds
+  cpu   0.00 seconds
+115
+116
+117        goptions reset=all;
+NOTE: GOPTIONS reset to defaults (RESET=ALL).
+118        goptions hsize=5;
+NOTE: GOPTIONS HSIZE=5in.
+119        goptions vsize=4;
+NOTE: GOPTIONS VSIZE=4in.
+120        proc gplot data=resids2;
+121          plot resid*order / vaxis=axis1 haxis=axis2 ;
+122          title2 "Sequence plot of the residuals";
+123          axis1 label = (a=90 'Residual');
+124          axis2 label=('Order');
+125          symbol1 v=dot c=blue h=.8;
+126        run;
+127
+128        /* Box-Cox transformation */
+129        proc transreg data=coke maxiter=0 nozeroconstant;
+NOTE: PROC GPLOT data=WORK.RESIDS2
+
+130           model BoxCox(rank) = identity(block trt);
+131           output;
+132        run;
+NOTE: PROC TRANSREG data=WORK.COKE
+
+NOTE: ODS plot written: ./ods_output/transreg_boxcox.svg
+NOTE: DATA WORK.DATA1 (40 rows, 10 columns).
+NOTE: PROC TRANSREG completed.
+133        /* lambda = 1 is present in the interval */
+134
+NOTE: ODS plot written: ./ods_output/glm_intplot.svg
+NOTE: ODS plot written: ./ods_output/glm_lsmeans_trt.svg
+NOTE: ODS plot written: ./ods_output/glm_lsmeans_diffplot_trt.svg
+NOTE: ODS plot written: /tmp/work/r_c870e30c873a4fcabb9ec0a395cc5777/work/f2400b2d-0829-4e30-a857-bd3a3803d36e/grseg/work.gseg.gplot.svg
+NOTE: ODS plot written: ./ods_output/gplot_basic.svg

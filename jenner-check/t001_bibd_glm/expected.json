@@ -1,0 +1,19 @@
+{
+  "_captured_at": "2026-12-07T05:50:00Z",
+  "_captured_run_id": "r_c870e30c873a4fcabb9ec0a395cc5777",
+  "status": "ok",
+  "exit_code": 0,
+  "log_contains": [
+    "NOTE: The data set WORK.COKE has 40 observations and 3 variables.",
+    "NOTE: PROC TRANSREG completed.",
+    "NOTE: There were 40 observations read from the data set WORK.RESIDS2."
+  ],
+  "log_does_not_contain": [
+    "ERROR:",
+    "[JENNER-ERROR"
+  ],
+  "diagnostics": {
+    "parse_warnings": [],
+    "runtime_warnings": []
+  }
+}
